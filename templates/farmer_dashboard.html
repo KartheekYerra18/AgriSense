@@ -1,0 +1,608 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --farm-green: #247747;
+        --farm-dark: #164b2e;
+        --farm-light: #eaf6ed;
+        --farm-bg: #f5f8f5;
+    }
+
+    body {
+        background-color: var(--farm-bg);
+    }
+
+    .dashboard-wrapper {
+        padding: 20px 0 40px;
+    }
+
+    .dashboard-heading {
+        color: #1e3d2b;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+    }
+
+    .dashboard-subtitle {
+        color: #718078;
+        font-size: 0.95rem;
+    }
+
+    .welcome-banner {
+        background: linear-gradient(120deg, #164b2e, #328653);
+        border-radius: 20px;
+        padding: 28px 30px;
+        color: white;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(30, 100, 55, 0.13);
+    }
+
+    .welcome-banner h2 {
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .welcome-banner p {
+        color: #e1f2e5;
+        margin-bottom: 0;
+    }
+
+    .welcome-icon {
+        font-size: 65px;
+        opacity: 0.95;
+    }
+
+    .btn-farm {
+        background: #ffffff;
+        color: var(--farm-dark);
+        border: none;
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-weight: 650;
+        transition: 0.25s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-farm:hover {
+        background: #eaf6ed;
+        color: #164b2e;
+        transform: translateY(-2px);
+    }
+
+    .btn-add-crop {
+        background: var(--farm-green);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: 0.25s ease;
+    }
+
+    .btn-add-crop:hover {
+        background: var(--farm-dark);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #edf1ed;
+        border-radius: 16px;
+        padding: 21px;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(30, 65, 40, 0.035);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(30, 65, 40, 0.09);
+    }
+
+    .stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 19px;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+    }
+
+    .icon-green {
+        background: #e7f5e9;
+    }
+
+    .icon-blue {
+        background: #e8f1ff;
+    }
+
+    .icon-orange {
+        background: #fff1df;
+    }
+
+    .icon-purple {
+        background: #f0eaff;
+    }
+
+    .icon-teal {
+        background: #e1f6f2;
+    }
+
+    .icon-yellow {
+        background: #fff7d9;
+    }
+
+    .stat-label {
+        color: #78847b;
+        font-size: 0.88rem;
+        font-weight: 550;
+        margin-bottom: 8px;
+    }
+
+    .stat-value {
+        color: #203b2a;
+        font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+        font-weight: 750;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-note {
+        color: #879188;
+        font-size: 0.78rem;
+        margin-bottom: 0;
+    }
+
+    .section-card {
+        background: white;
+        border: 1px solid #edf1ed;
+        border-radius: 17px;
+        box-shadow: 0 4px 18px rgba(30, 65, 40, 0.04);
+        overflow: hidden;
+    }
+
+    .section-header {
+        padding: 22px 24px;
+        border-bottom: 1px solid #edf1ed;
+    }
+
+    .section-title {
+        color: #203b2a;
+        font-weight: 750;
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+    }
+
+    .section-description {
+        color: #879188;
+        font-size: 0.85rem;
+        margin-bottom: 0;
+    }
+
+    .farm-table {
+        margin-bottom: 0;
+    }
+
+    .farm-table thead th {
+        background: #f7faf7;
+        color: #758278;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 16px 20px;
+        white-space: nowrap;
+        border-bottom: 1px solid #e9eee9;
+    }
+
+    .farm-table tbody td {
+        padding: 18px 20px;
+        vertical-align: middle;
+        color: #435349;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #f0f3f0;
+    }
+
+    .farm-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .farm-table tbody tr:hover {
+        background: #f9fcf9;
+    }
+
+    .crop-name {
+        font-weight: 650;
+        color: #234d32;
+    }
+
+    .crop-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eaf6ed;
+        margin-right: 10px;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .btn-view {
+        border: 1px solid #d5e9d9;
+        color: #247747;
+        background: #f1f9f2;
+        border-radius: 8px;
+        padding: 7px 13px;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 650;
+        white-space: nowrap;
+        display: inline-block;
+        transition: 0.2s ease;
+    }
+
+    .btn-view:hover {
+        background: #247747;
+        color: white;
+    }
+
+    .status-badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 6px 11px;
+        background: #e8f5e9;
+        color: #247747;
+        font-size: 0.77rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        padding: 45px 15px !important;
+        text-align: center;
+        color: #879188 !important;
+    }
+
+    .empty-icon {
+        font-size: 40px;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 576px) {
+        .dashboard-wrapper {
+            padding-top: 12px;
+        }
+
+        .welcome-banner {
+            padding: 23px 20px;
+        }
+
+        .welcome-icon {
+            font-size: 43px;
+        }
+
+        .section-header {
+            padding: 18px;
+        }
+
+        .farm-table thead th,
+        .farm-table tbody td {
+            padding: 14px 15px;
+        }
+    }
+</style>
+
+<div class="container-fluid dashboard-wrapper">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="row align-items-center g-3">
+
+            <div class="col-8">
+                <div class="mb-2 small fw-semibold">
+                    🌿 FARM MANAGEMENT DASHBOARD
+                </div>
+
+                <h2>Welcome to Your Farm!</h2>
+
+                <p>
+                    Manage your crops, monitor expenses, and track
+                    your farming performance in one place.
+                </p>
+
+                <div class="mt-4">
+                    <a href="{% url 'crop_create' %}" class="btn-farm">
+                        + Add New Crop
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-4 text-end">
+                <span class="welcome-icon">🌾</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Dashboard Heading -->
+    <div class="d-flex flex-column flex-sm-row
+                justify-content-between align-items-sm-center gap-3 mb-4">
+
+        <div>
+            <h3 class="dashboard-heading mb-1">
+                Dashboard Summary
+            </h3>
+
+            <p class="dashboard-subtitle mb-0">
+                An overview of your current farming performance.
+            </p>
+        </div>
+
+        <a href="{% url 'crop_create' %}" class="btn-add-crop">
+            + Register a Crop
+        </a>
+
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <!-- Active Crops -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon icon-green">🌱</div>
+                    <span class="status-badge">Active</span>
+                </div>
+
+                <p class="stat-label">Active Crops</p>
+
+                <h3 class="stat-value">
+                    {{ active_crops_count|default_if_none:0 }}
+                </h3>
+
+                <p class="stat-note">Crops currently on your farm</p>
+            </div>
+        </div>
+
+        <!-- Total Land -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon icon-blue">📐</div>
+                    <span class="badge rounded-pill text-bg-primary">
+                        Land Area
+                    </span>
+                </div>
+
+                <p class="stat-label">Total Land</p>
+
+                <h3 class="stat-value">
+                    {{ total_acres|default_if_none:0 }}
+                    <small class="fs-6 fw-normal">acres</small>
+                </h3>
+
+                <p class="stat-note">Total registered farming area</p>
+            </div>
+        </div>
+
+        <!-- Total Investment -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon icon-orange">💰</div>
+                    <span class="badge rounded-pill text-bg-warning">
+                        Investment
+                    </span>
+                </div>
+
+                <p class="stat-label">Total Investment</p>
+
+                <h3 class="stat-value">
+                    ₹{{ total_investment|default_if_none:0 }}
+                </h3>
+
+                <p class="stat-note">Money invested in farming</p>
+            </div>
+        </div>
+
+        <!-- Total Sales -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon icon-purple">📦</div>
+                    <span class="badge rounded-pill text-bg-info">
+                        Revenue
+                    </span>
+                </div>
+
+                <p class="stat-label">Total Sales</p>
+
+                <h3 class="stat-value">
+                    ₹{{ total_sales|default_if_none:0 }}
+                </h3>
+
+                <p class="stat-note">Total income from crop sales</p>
+            </div>
+        </div>
+
+        <!-- Net Profit/Loss -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon icon-teal">📈</div>
+                    <span class="badge rounded-pill text-bg-success">
+                        Financial Result
+                    </span>
+                </div>
+
+                <p class="stat-label">Net Profit / Loss</p>
+
+                <h3 class="stat-value">
+                    ₹{{ total_profit|default_if_none:0 }}
+                </h3>
+
+                <p class="stat-note">
+                    Based on your recorded income and expenses
+                </p>
+            </div>
+        </div>
+
+        <!-- Quick Action -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card d-flex flex-column justify-content-between">
+                <div class="stat-top">
+                    <div class="stat-icon icon-yellow">🚜</div>
+
+                    <span class="badge rounded-pill text-bg-secondary">
+                        Quick Action
+                    </span>
+                </div>
+
+                <div>
+                    <h5 class="fw-bold mb-2" style="color: #203b2a;">
+                        Grow Your Farm
+                    </h5>
+
+                    <p class="stat-note mb-3">
+                        Add a crop to start tracking your farming activity.
+                    </p>
+
+                    <a href="{% url 'crop_create' %}"
+                       class="btn-add-crop text-center">
+                        + Add Crop
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Crops Table -->
+    <div class="section-card">
+
+        <div class="section-header d-flex flex-column flex-sm-row
+                    justify-content-between align-items-sm-center gap-3">
+
+            <div>
+                <h4 class="section-title">🌾 Recent Crops</h4>
+
+                <p class="section-description">
+                    View the latest crops registered on your farm.
+                </p>
+            </div>
+
+            <a href="{% url 'crop_create' %}" class="btn-add-crop">
+                + Add New Crop
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+            <table class="table farm-table">
+
+                <thead>
+                    <tr>
+                        <th>Crop Details</th>
+                        <th>Variety</th>
+                        <th>Land Area</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for crop in recent_crops %}
+
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="crop-avatar">🌿</span>
+
+                                <span class="crop-name">
+                                    {{ crop.name }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <td>{{ crop.variety|default:"Not specified" }}</td>
+
+                        <td class="fw-semibold">
+                            {{ crop.acres }} acres
+                        </td>
+
+                        <td>
+                            <span class="status-badge">
+                                {{ crop.status|default:"Not specified" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{% url 'crop_detail' crop.pk %}"
+                               class="btn-view">
+                                View Details →
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <span class="empty-icon">🌱</span>
+
+                            <h5 class="fw-bold text-dark">
+                                No Crops Added Yet
+                            </h5>
+
+                            <p class="mb-3">
+                                Start managing your farm by registering
+                                your first crop.
+                            </p>
+
+                            <a href="{% url 'crop_create' %}"
+                               class="btn-add-crop">
+                                + Add Your First Crop
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-4">
+        <p class="small text-secondary mb-0">
+            🌿 Smart Farming Dashboard | Manage your farm with confidence.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}
